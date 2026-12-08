@@ -20,3 +20,5 @@ A hostname in the index can have a mix of page, asset and redirect captures. A s
 The project documentation and software do not grant rights over third-party material found in a capture. The replay viewer is Webrecorder's pywb 2.10.1 under its own license. [pywb project and license](https://github.com/webrecorder/pywb)
 
 The offline download catalog contains **587 historical files** that returned a nonempty download over localhost during verification. Another **2,981 download targets** linked from historical captures lacked an indexed download body in the baseline and do not appear in that catalog.
+
+The optional December 8, 2026 Office of Inspector General update contains 211 archived response or revisit records, including the Global Health page and four verified PDF downloads. The capture covers a subset of the public OIG site.

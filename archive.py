@@ -130,20 +130,23 @@ def prepare(baseline, updates, state):
                     shutil.copyfileobj(source, dest)
         for name in base_data["files"]:
             unpack_wacz(baseline / name, archive)
-        release_links = {}
+        lists = {"release-downloads.json": {}, "oig-downloads.json": {}}
         for path, data in update_data:
             unpack_update(path, data, archive, indexes)
-            if "release-downloads.json" in data["files"]:
-                for row in json.loads((path / "release-downloads.json").read_text(encoding="utf-8")):
+            for name, links in lists.items():
+                if name not in data["files"]:
+                    continue
+                for row in json.loads((path / name).read_text(encoding="utf-8")):
                     key = (row["timestamp"], row["url"])
-                    if key in release_links and release_links[key] != row:
+                    if key in links and links[key] != row:
                         raise ValueError(f"Updates disagree about {row['url']}")
-                    release_links[key] = row
-        if release_links:
-            (assets / "release-downloads.json").write_text(
-                json.dumps(sorted(release_links.values(), key=lambda row: row["label"].casefold())), encoding="utf-8")
+                    links[key] = row
+        for name, links in lists.items():
+            if links:
+                (assets / name).write_text(
+                    json.dumps(sorted(links.values(), key=lambda row: row["label"].casefold())), encoding="utf-8")
         validate_indexes(indexes, archive)
-        generate_landing_page(root, assets / "release-downloads.json")
+        generate_landing_page(root, assets / "release-downloads.json", assets / "oig-downloads.json")
         root.rename(state)
     print(f"Prepared replay at {state}")
 
@@ -160,7 +163,7 @@ def validate_indexes(indexes, archive):
                     raise ValueError(f"Invalid WARC extent in {path.name} for {filename}")
 
 
-def generate_landing_page(state, release_list):
+def generate_landing_page(state, release_list, oig_list=None):
     import html
     from urllib.parse import quote
     template = state / "templates" / "index.html"
@@ -168,6 +171,8 @@ def generate_landing_page(state, release_list):
     historic = json.loads((KIT / "baseline" / "historical-downloads.json").read_text(encoding="utf-8"))
     if release_list.exists():
         sections.append(("November–December 2026 downloads", json.loads(release_list.read_text(encoding="utf-8"))))
+    if oig_list and oig_list.exists():
+        sections.append(("Office of Inspector General downloads", json.loads(oig_list.read_text(encoding="utf-8"))))
     sections.append(("January 2025 captured downloads", historic))
     def escape(text):
         return html.escape(text, quote=True).replace("{", "&#123;").replace("}", "&#125;")
@@ -181,12 +186,12 @@ def generate_landing_page(state, release_list):
             content.append(f'<li><a href="{escape(route)}">{escape(row["label"])}</a></li>')
         content.append("</ul></details>")
     source = template.read_text(encoding="utf-8")
+    update_links = []
     if release_list.exists():
-        update_links = (
-            '<li><a href="/usaid/20261208035451/https://www.usaid.gov/">December 2026 USAID Files capture</a></li>'
-            '<li><a href="/usaid/*/https://oig.usaid.gov/">Office of Inspector General calendar</a></li>'
-        )
-        source = source.replace("<!-- UPDATE_PAGE -->", update_links)
+        update_links.append('<li><a href="/usaid/20261208035451/https://www.usaid.gov/">December 2026 USAID Files capture</a></li>')
+    if release_list.exists() or (oig_list and oig_list.exists()):
+        update_links.append('<li><a href="/usaid/*/https://oig.usaid.gov/">Office of Inspector General calendar</a></li>')
+    source = source.replace("<!-- UPDATE_PAGE -->", "\n".join(update_links))
     template.write_text(source.replace("<!-- DOWNLOADS -->", "\n".join(content)), encoding="utf-8")
 
 

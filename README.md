@@ -33,7 +33,7 @@ You can also open individual `.wacz` files in ReplayWeb.page without extracting 
 
 ## Apply an update
 
-A dated update you receive as a directory includes its own `manifest.json`; keep all files together. Stop the old replay and prepare a fresh state directory. Repeat `--update PATH` for updates you want to include.
+The release also offers `usaid-oig-2026-12-08.zip`, a small capture of the Office of Inspector General site that includes the Global Health page. Extract the ZIP, then pass the resulting `usaid-oig-2026-12-08` directory to `--update`. A dated update includes its own `manifest.json`; keep its files together. Stop the old replay and prepare a fresh state directory. Repeat `--update PATH` for updates you want to include.
 
 ```sh
 python3 archive.py stop

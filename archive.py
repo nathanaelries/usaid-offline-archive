@@ -2,6 +2,7 @@
 """Verify archive files and stand up the local offline replay server."""
 import argparse
 import hashlib
+from http.client import HTTPConnection, HTTPException
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 from urllib.request import urlopen
@@ -240,7 +242,20 @@ def start(args):
         "--network", NETWORK, "--publish", f"127.0.0.1:{args.port}:8097",
         "--volume", volume, "--workdir", "/archive", "--entrypoint", "wayback", IMAGE_ID,
         "--bind", "0.0.0.0", "--port", "8097")
-    print(f"Open http://127.0.0.1:{args.port}/")
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        connection = HTTPConnection("127.0.0.1", args.port, timeout=2)
+        try:
+            connection.request("GET", "/")
+            if connection.getresponse().status == 200:
+                print(f"Open http://127.0.0.1:{args.port}/")
+                return
+        except (OSError, HTTPException):
+            pass
+        finally:
+            connection.close()
+        time.sleep(0.25)
+    raise ValueError(f"The replay server did not respond. Check {engine} logs {CONTAINER}.")
 
 
 def main():

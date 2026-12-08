@@ -1,0 +1,3 @@
+framed_replay: true
+enable_auto_fetch: false
+collections_root: /archive/collections

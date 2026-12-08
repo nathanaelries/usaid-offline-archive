@@ -1,0 +1,46 @@
+{
+  "name": "USAID",
+  "pageCount": 37413,
+  "uniquePageCount": 37413,
+  "dateEarliest": "2025-01-15T10:40:49.663000Z",
+  "dateLatest": "2025-01-16T23:17:30.840000Z",
+  "totalSize": 32246912694,
+  "source": "https://app.browsertrix.com/api/orgs/75f05fd9-ffe0-447d-be70-66d1e4bc4b6d/collections/5fe4a3d6-2215-40f2-b357-4046045cdba6/public/replay.json",
+  "archives": [
+    {
+      "name": "20250115164813001-17fd18d3-6e6-0.wacz",
+      "size": 743743418,
+      "hash": "d1bbecfe97ffd02f097fffe5f0ca54adca690abbe666865430b54b6b873f2857"
+    },
+    {
+      "name": "20250115154041663-17fd18d3-6e6-0.wacz",
+      "size": 3685782894,
+      "hash": "cfa32b5308a39b4268ed2b9c3e31a817e19bf44431e4db4a88488637113a8c10"
+    },
+    {
+      "name": "20250116205248069-72f8f2ce-da7-0.wacz",
+      "size": 5685261062,
+      "hash": "3f93516d04c9672eb28e0df6be223161edd668fa01e2974d8e6b2bbc9394d060"
+    },
+    {
+      "name": "20250116134331227-72f8f2ce-da7-0.wacz",
+      "size": 5738217001,
+      "hash": "0894c2066ad52972b77b9ff7877b68d81b61f613219d405f979249f67204434b"
+    },
+    {
+      "name": "20250116231738174-72f8f2ce-da7-0.wacz",
+      "size": 5010365868,
+      "hash": "756870d05f7d34dca3f48453c81d524d17d92fdf58fa24443bf757b86c809468"
+    },
+    {
+      "name": "20250116153754824-72f8f2ce-da7-0.wacz",
+      "size": 5697184236,
+      "hash": "17bf2275f1ee58285d036a92e7a1322fc7a6d154d584be8a3c95fd67b1b6f452"
+    },
+    {
+      "name": "20250116181524780-72f8f2ce-da7-0.wacz",
+      "size": 5686358215,
+      "hash": "10dfc636ff89711372786543f52c513726f96bfa238e1a99d8202db6040b5a15"
+    }
+  ]
+}

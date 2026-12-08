@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}USAID Offline Archive{% endblock %}
+{% block body %}
+<main class="container py-4">
+  <h1 class="display-5">USAID Offline Archive</h1>
+  <ul>
+    <li><a href="/usaid/*/https://www.usaid.gov/">USAID main site calendar</a></li>
+    <li><a href="/usaid/*/https://aidscape.usaid.gov/">Aidscape calendar</a></li>
+    <li><a href="/usaid/">Find captures for another URL</a></li>
+    <!-- UPDATE_PAGE -->
+  </ul>
+  <h2>Downloads available in this installation</h2>
+  <!-- DOWNLOADS -->
+  <p>The calendar only contains saved captures. Links inside archived pages can point to URLs whose contents were never captured.</p>
+</main>
+{% endblock %}

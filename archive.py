@@ -52,22 +52,29 @@ def verify(directory, data):
 
 def fetch_baseline(directory):
     data = manifest(KIT / "baseline")
-    with urlopen(data["source"], timeout=45) as response:
-        upstream = {record["name"]: record for record in json.load(response)["resources"]}
     directory.mkdir(parents=True, exist_ok=True)
     for name, info in data["files"].items():
-        asset = upstream[name]
-        url = urlsplit(asset["path"])
-        if url.scheme != "https" or url.hostname != "files.browsertrix.com" or asset["hash"] != info["sha256"]:
-            raise ValueError(f"Unexpected publisher URL or hash for {name}")
         destination = directory / name
         if destination.is_file():
             check_file(destination, info)
             continue
         partial = destination.with_suffix(".wacz.part")
         if not partial.exists() or partial.stat().st_size != info["size"]:
-            subprocess.run(["curl", "--fail", "--location", "--retry", "4", "--continue-at", "-",
-                            "--connect-timeout", "25", "--output", str(partial), asset["path"]], check=True)
+            for _ in range(2):
+                with urlopen(data["source"], timeout=45) as response:
+                    upstream = {record["name"]: record for record in json.load(response)["resources"]}
+                asset = upstream[name]
+                url = urlsplit(asset["path"])
+                expected_path = f"/crawls/{TORRENT_FOLDER}/{name}"
+                if (url.scheme != "https" or url.hostname != "files.browsertrix.com"
+                        or url.path != expected_path or asset["hash"] != info["sha256"] or asset["size"] != info["size"]):
+                    raise ValueError(f"Unexpected publisher URL, size or hash for {name}")
+                result = subprocess.run(["curl", "--fail", "--location", "--retry", "4", "--continue-at", "-",
+                                         "--connect-timeout", "25", "--output", str(partial), asset["path"]])
+                if result.returncode == 0:
+                    break
+            else:
+                raise ValueError(f"Publisher download failed for {name}. Rerun fetch-baseline to resume it.")
         check_file(partial, info)
         partial.replace(destination)
         print(f"Downloaded and verified {name}", flush=True)
